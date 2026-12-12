@@ -313,6 +313,34 @@ h1 {
 .sw small { position: absolute; right: -2px; bottom: -16px; left: -2px; font: 500 0.65rem var(--font-mono); color: var(--muted); text-align: center; }
 .err { margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 600; }
 
+/* ---------- Ek özellikler ---------- */
+.code { width: 100%; min-height: 48px; margin-bottom: 8px; padding: 0 14px; font: 600 16px var(--font-display); color: var(--ink); background: var(--bg); border: 2px solid var(--line); border-radius: 12px; }
+.quick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+.quick .btn { padding: 0 6px; font-size: 0.9rem; }
+.daily { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; margin-bottom: 12px; padding: 14px 16px; border: 0; border-radius: 14px; background: var(--ink); color: var(--bg); cursor: pointer; }
+.daily b { display: block; font-size: 1.1rem; font-weight: 800; }
+.daily small { font-size: 0.8rem; opacity: 0.85; }
+.tools { display: flex; justify-content: center; gap: 8px; margin-bottom: 8px; }
+.tools .btn { font-size: 0.9rem; padding: 0 14px; }
+.over { position: fixed; inset: 0; z-index: 20; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.45); }
+.sheet { width: 100%; max-width: 520px; max-height: 85%; overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 20px 20px 0 0; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px)); }
+.sheet header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.sheet h2 { margin: 0; font-size: 1.2rem; font-weight: 800; }
+.opts { display: grid; gap: 8px; }
+.opts.two { grid-template-columns: 1fr 1fr; }
+.item { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; }
+.item b { font-weight: 800; }
+.item small { display: block; color: var(--muted); }
+.item.lock { opacity: 0.55; }
+.item.act { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dots { display: flex; gap: 4px; margin-top: 6px; }
+.dots i { width: 20px; height: 20px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.toast { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); width: max-content; max-width: 100%; padding: 8px 14px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: 0.85rem; font-weight: 600; text-align: center; z-index: 3; }
+.toast .btn { display: block; margin: 6px auto 0; min-height: 38px; border-color: var(--bg); color: var(--bg); }
+.solved { flex-direction: column; align-items: center; gap: 2px; border-radius: 18px; white-space: normal; text-align: center; width: max-content; max-width: 94%; z-index: 2; }
+.solved .btn { margin-top: 6px; border-color: var(--bg); color: var(--bg); min-height: 38px; }
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+
 @media (prefers-reduced-motion: reduce) {
   .card, .hint { transition: none; }
 }
@@ -327,6 +355,13 @@ h1 {
       <p class="sub">Altı küp, kolaydan zora. Birini seç ve çevirmeye başla.</p>
     </div>
   </header>
+  <button class="daily" id="daily" type="button"><span><b>Günün küpü</b><small id="dailyInfo">Herkese aynı karışım</small></span><span aria-hidden="true">›</span></button>
+  <div class="quick">
+    <button class="btn" id="qRec" type="button">Rekorlar</button>
+    <button class="btn" id="qBadge" type="button">Rozetler</button>
+    <button class="btn" id="qSkin" type="button">Görünüm</button>
+    <button class="btn" id="qCode" type="button">Kod</button>
+  </div>
   <ul class="grid" id="grid"></ul>
 </main>
 
@@ -371,11 +406,17 @@ h1 {
   <div class="stage" id="stage">
     <canvas id="gl" aria-label="Zeka küpü"></canvas>
     <div class="solved" id="solved" role="status" hidden></div>
+    <div class="toast" id="toast" role="status" hidden></div>
     <p class="fail" id="fail" hidden>Bu cihazda 3B grafik açılamadı. Tarayıcıyı güncelleyip yeniden dene.</p>
   </div>
   <p class="hint" id="hint">Küpün üstünde sürükle, o katman döner. Boşlukta sürükle, küp döner.</p>
   <div class="panel" id="panel" hidden></div>
   <div class="dock" id="dock">
+    <div class="tools">
+      <button class="btn" id="bUndo" type="button">↶ Geri al</button>
+      <button class="btn" id="bHint" type="button">İpucu</button>
+      <button class="btn" id="bSound" type="button">Ses: açık</button>
+    </div>
     <div class="seg" role="group" aria-label="Oyun modu">
       <button id="bShuffle" type="button" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>
@@ -388,6 +429,12 @@ h1 {
     </div>
   </div>
 </section>
+
+<div class="over" id="over" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+  <header><h2 id="shTitle"></h2><button class="btn" id="shClose" type="button">Kapat</button></header>
+  <div id="shBody"></div>
+</div></div>
+<canvas id="confetti" aria-hidden="true" hidden></canvas>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="solver.js"></script>
@@ -616,18 +663,35 @@ h1 {
     return true;
   }
 
+  /* ---------- Kayıt (telefonda saklanır) ---------- */
+  var KEY = "zeka-kupleri-kayit";
+  function loadDB() {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+    d = d && typeof d === "object" ? d : {};
+    d.rec = d.rec || {}; d.saves = d.saves || {}; d.badges = d.badges || {}; d.days = d.days || [];
+    d.daily = d.daily || {}; d.skin = d.skin || "klasik"; d.sound = d.sound !== false;
+    d.records = d.records || 0; d.total = d.total || 0;
+    return d;
+  }
+  var db = loadDB();
+  function persist() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+
   /* ---------- Oyun durumu ---------- */
   var cur = null, gid = 0, busy = false, scrambled = false, moves = 0, menuScroll = 0;
-  var tStart = null, tStop = null, tId = null;
+  var tStart = null, tAcc = 0, tId = null;
+  // scr: karıştırma hamleleri, hist: oyuncunun hamleleri. Hamle = [eksen, katman konumu, çeyrek tur]
+  var scr = [], hist = [], kind = "free", daily = null, hinted = false, plan = null, spinning = false;
 
   function fmt(ms) {
     var s = Math.floor(ms / 1000), m = Math.floor(s / 60); s %= 60;
     return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
   }
-  function elapsed() { return tStart === null ? 0 : (tStop || performance.now()) - tStart; }
+  function elapsed() { return tAcc + (tStart === null ? 0 : performance.now() - tStart); }
   function updateStats() { smoves.textContent = moves + " hamle"; stime.textContent = fmt(elapsed()); }
-  function startTimer() { if (tStart === null) { tStart = performance.now(); tStop = null; tId = setInterval(updateStats, 250); } }
-  function resetTimer() { clearInterval(tId); tId = null; tStart = null; tStop = null; }
+  function startTimer() { if (tStart === null) { tStart = performance.now(); tId = setInterval(updateStats, 250); } }
+  function stopTimer() { tAcc = elapsed(); tStart = null; clearInterval(tId); tId = null; }
+  function resetTimer() { stopTimer(); tAcc = 0; }
   function setSeg(mode) {
     var sh = mode === "shuffle";
     bShuffle.setAttribute("aria-pressed", String(sh));
@@ -635,16 +699,12 @@ h1 {
     bShuffle.disabled = sh; bSolve.disabled = sh;
     lShuffle.textContent = sh ? "Karıştırılıyor…" : "Karıştır";
   }
-  function showSolved() {
-    solvedEl.innerHTML = "<span>Çözüldü!</span><small>" + moves + " hamle · " + fmt(elapsed()) + "</small>";
-    solvedEl.hidden = false;
-  }
 
   /* ---------- Ekranlar ---------- */
   var mode = "play", colorsCur = null, solution = [];
   var modeEl = $("mode"), entryEl = $("entry"), panel = $("panel"), dock = $("dock"), statsEl = document.querySelector(".stats");
   var LESSON_SCHEME = { U: "Y", D: "W", F: "G", B: "B", R: "O", L: "R" };
-  function show(w) { menuEl.hidden = w !== "menu"; modeEl.hidden = w !== "mode"; entryEl.hidden = w !== "entry"; gameEl.hidden = w !== "game"; }
+  function show(w) { if (w === "menu") menuInfo(); menuEl.hidden = w !== "menu"; modeEl.hidden = w !== "mode"; entryEl.hidden = w !== "entry"; gameEl.hidden = w !== "game"; }
 
   function openMode(p) {
     cur = p; menuScroll = menuEl.scrollTop;
@@ -660,8 +720,9 @@ h1 {
   $("mLearn").addEventListener("click", function () { openGame(cur, "learn"); });
   $("mSolve").addEventListener("click", function () { openEntry(cur); });
 
-  function openGame(p, md, colors) {
+  function openGame(p, md, colors, day) {
     cur = p; mode = md || "play"; colorsCur = colors || null; gid++; busy = false; drag = null;
+    daily = day || null; scr = []; hist = []; kind = "free"; hinted = false; plan = null; spinning = false; hideToast();
     show("game");
     gtitle.innerHTML = "<b>" + p.n + "×" + p.n + "</b> " + p.name;
     moves = 0; scrambled = false; resetTimer(); updateStats();
@@ -669,6 +730,9 @@ h1 {
     var play = mode === "play";
     dock.hidden = !play; statsEl.style.visibility = play ? "visible" : "hidden";
     hint.hidden = !play; hint.classList.remove("off");
+    if (daily) gtitle.innerHTML = "<b>" + p.n + "×" + p.n + "</b> günün küpü";
+    lShuffle.textContent = daily ? "Baştan başlat" : "Karıştır";
+    applySkin(play ? db.skin : "klasik"); tools();
     panel.hidden = play; panel.innerHTML = "";
     if (!renderer) { failEl.hidden = false; return; }
     var my = gid;
@@ -676,12 +740,13 @@ h1 {
       if (my !== gid) return;
       buildCube(p.n, mode === "learn" ? uniformColors(p.n, LESSON_SCHEME) : colorsCur);
       layout();
-      if (mode === "learn") learnStart(); else if (mode === "solve") solveStart();
+      if (mode === "learn") learnStart(); else if (mode === "solve") solveStart(); else playStart();
     });
   }
   $("back").addEventListener("click", function () {
-    gid++; busy = false; drag = null; resetTimer(); playing = false;
-    if (mode === "solve") show("entry"); else show("mode");
+    if (mode === "play") saveGame();
+    wasRunning = false; gid++; busy = false; drag = null; spinning = false; resetTimer(); playing = false; hideToast();
+    if (daily) show("menu"); else if (mode === "solve") show("entry"); else show("mode");
   });
 
   /* ---------- Hamle yazımı ---------- */
@@ -862,25 +927,434 @@ h1 {
     playing = false; busy = false; solveShow();
   }
 
-  function rnd(k) { return Math.floor(Math.random() * k); }
-  async function shuffle() {
-    if (busy || !cubeGroup) return;
+  /* ---------- Karıştırma, kayıt, geri al ---------- */
+  var FULL = [0, 0, 14, 22, 34, 44, 54, 64];
+  function seeded(str) { // aynı yazı -> aynı sayı dizisi (günün küpü)
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return function () {
+      h = (h + 0x6D2B79F5) | 0; var t = Math.imul(h ^ (h >>> 15), 1 | h);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function makeScramble(n, count, easy, random) {
+    var out = [], off = (n - 1) / 2, last = null;
+    while (out.length < count) {
+      var a = Math.floor(random() * 3), layer = easy ? (random() < 0.5 ? 0 : n - 1) : Math.floor(random() * n);
+      // kolay seviyede art arda aynı eksen yok: hamleler birbirini yok edemez
+      if (last && last.a === a && (easy || last.layer === layer)) continue;
+      last = { a: a, layer: layer };
+      var t = easy ? (random() < 0.5 ? -1 : 1) : [1, -1, 2][Math.floor(random() * 3)];
+      out.push([a, layer - off, t]);
+    }
+    return out;
+  }
+  function norm(t) { t = ((t % 4) + 4) % 4; return t === 3 ? -1 : t; }
+  function instant(list) {
+    list.forEach(function (m) { var pv = beginPivot(AX[m[0]], m[1]); pv.quaternion.setFromAxisAngle(AX[m[0]], m[2] * Math.PI / 2); commit(pv); });
+    render();
+  }
+  function fresh() { rebuild(uniformColors(N, SCHEME)); }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function slot() { return daily ? "d" + N : "n" + N; }
+  function saveGame() {
+    if (mode !== "play" || !cubeGroup || !cur || N !== cur.n) return;
+    if (busy) { // animasyon sürerken küp okunmaz; son kayıt geçerli, yalnızca süre güncellenir
+      if (db.saves[slot()]) { db.saves[slot()].time = elapsed(); persist(); }
+      return;
+    }
+    if ((scrambled || hist.length) && !isSolved()) db.saves[slot()] = { scr: scr, hist: hist, time: elapsed(), moves: moves, kind: kind, sc: scrambled, hinted: hinted, day: daily };
+    else delete db.saves[slot()];
+    persist();
+  }
+  function playStart() {
+    var sv = db.saves[slot()];
+    if (sv && daily && sv.day !== daily) sv = null;
+    if (sv) {
+      try {
+        instant(sv.scr.concat(sv.hist));
+        scr = sv.scr; hist = sv.hist; tAcc = sv.time || 0; moves = sv.moves || 0; kind = sv.kind; scrambled = sv.sc; hinted = !!sv.hinted;
+        if (hist.length) toast("Kaldığın yerden devam. Süre ilk hamlede işler.", 3000);
+      } catch (e) { delete db.saves[slot()]; persist(); fresh(); scr = []; hist = []; }
+    } else if (daily) {
+      scr = makeScramble(N, FULL[N], false, seeded("zk|" + daily + "|" + N));
+      instant(scr); kind = "daily"; scrambled = true;
+      var done = db.daily[daily] && db.daily[daily][N];
+      toast(done ? "Bugünkü sonucun: " + fmt(done.t) + ". Bu tur alıştırma sayılır." : "Günün karışımı hazır. Süre ilk hamlede başlar.", 4000);
+    }
+    updateStats(); tools();
+  }
+  async function shuffle(level) {
+    if (busy || drag || !cubeGroup) return;
     var my = gid;
-    busy = true; setSeg("shuffle"); solvedEl.hidden = true;
-    var count = [0, 0, 14, 22, 34, 44, 54, 64][N], ms = N <= 3 ? 140 : N <= 5 ? 95 : 65, last = null;
-    for (var i = 0; i < count; i++) {
+    var easy = level !== "full", count = easy ? +level : FULL[N];
+    fresh();
+    var list;
+    do { list = makeScramble(N, count, easy, Math.random); instant(list); var bad = isSolved(); fresh(); } while (bad);
+    scr = list; hist = []; kind = level; hinted = false; plan = null; scrambled = true; moves = 0; resetTimer(); updateStats();
+    db.saves[slot()] = { scr: scr, hist: [], time: 0, moves: 0, kind: kind, sc: true, day: daily }; persist();
+    busy = true; spinning = false; setSeg("shuffle"); solvedEl.hidden = true; hideToast(); tools();
+    var ms = N <= 3 ? 140 : N <= 5 ? 95 : 65;
+    for (var i = 0; i < list.length; i++) {
       if (my !== gid) return;
-      var ax, layer;
-      do { ax = rnd(3); layer = rnd(N); } while (last && last.ax === ax && last.layer === layer);
-      last = { ax: ax, layer: layer };
-      var turns = (Math.random() < 0.25 ? 2 : 1) * (Math.random() < 0.5 ? -1 : 1);
-      await doMove(AX[ax], layer - (N - 1) / 2, turns, Math.abs(turns) === 2 ? ms * 1.4 : ms);
+      click(0.04);
+      await doMove(AX[list[i][0]], list[i][1], list[i][2], Math.abs(list[i][2]) === 2 ? ms * 1.4 : ms);
     }
     if (my !== gid) return;
-    busy = false; setSeg("solve");
-    moves = 0; resetTimer(); scrambled = true; updateStats();
+    busy = false; setSeg("solve"); tools();
   }
-  bShuffle.addEventListener("click", shuffle);
+  function restartDaily() { // süre sıfırlanmaz
+    if (busy || drag) return;
+    scr = makeScramble(N, FULL[N], false, seeded("zk|" + daily + "|" + N)); kind = "daily";
+    fresh(); instant(scr); hist = []; moves = 0; plan = null; scrambled = true; spinning = false;
+    solvedEl.hidden = true; delete db.saves[slot()]; updateStats(); saveGame(); tools();
+  }
+  function resetCube() {
+    if (busy || drag) return;
+    fresh(); scr = []; hist = []; moves = 0; kind = "free"; plan = null; scrambled = false; hinted = false; spinning = false;
+    resetTimer(); solvedEl.hidden = true; hideToast(); updateStats(); saveGame(); tools();
+  }
+  bShuffle.addEventListener("click", function () {
+    if (busy) return;
+    if (daily) return restartDaily();
+    ensureAudio();
+    openSheet("Karıştır",
+      '<div class="opts">' +
+      '<button class="btn" data-l="3" type="button">Çok kolay · 3 hamle</button>' +
+      '<button class="btn" data-l="5" type="button">Kolay · 5 hamle</button>' +
+      '<button class="btn" data-l="10" type="button">Orta · 10 hamle</button>' +
+      '<button class="btn pri" data-l="full" type="button">Tam karışık</button>' +
+      '<button class="btn" data-l="reset" type="button">Sıfırla (çözülmüş küp)</button></div>',
+      function (b) { var l = b.getAttribute("data-l"); closeSheet(); if (l === "reset") resetCube(); else shuffle(l); });
+  });
+
+  // Bir hamle bittiğinde (sürükleme ya da ipucu) buradan geçer
+  function played(m) {
+    hist.push(m); moves++; advancePlan(m); startTimer(); hint.classList.add("off"); solvedEl.hidden = true; hideToast();
+    if (scrambled && isSolved()) finish(); else saveGame();
+    updateStats(); tools();
+  }
+  function tools() {
+    $("bUndo").disabled = busy || !hist.length;
+    $("bHint").disabled = busy || !scrambled;
+    $("bSound").textContent = db.sound ? "Ses: açık" : "Ses: kapalı";
+    $("bSound").setAttribute("aria-pressed", String(db.sound));
+  }
+  $("bUndo").addEventListener("click", async function () {
+    if (busy || drag || !hist.length) return;
+    var my = gid, m = hist[hist.length - 1];
+    busy = true; spinning = false; solvedEl.hidden = true; hideToast(); tools(); ensureAudio();
+    await doMove(AX[m[0]], m[1], -m[2], 170);
+    if (my !== gid) return;
+    hist.pop(); moves = Math.max(0, moves - 1); plan = null; busy = false; click(0.12); updateStats(); saveGame(); tools();
+  });
+  $("bSound").addEventListener("click", function () { db.sound = !db.sound; persist(); ensureAudio(); click(0.15); tools(); });
+
+  /* ---------- İpucu ---------- */
+  function reduce(list) { // aynı katmandaki hamleleri birleştir, sıfırlananları at
+    var out = [];
+    list.forEach(function (m) {
+      for (var i = out.length - 1; i >= 0 && out[i][0] === m[0]; i--) {
+        if (Math.abs(out[i][1] - m[1]) < 0.01) {
+          var t = norm(out[i][2] + m[2]);
+          if (t) out[i] = [m[0], m[1], t]; else out.splice(i, 1);
+          return;
+        }
+      }
+      out.push([m[0], m[1], norm(m[2])]);
+    });
+    return out;
+  }
+  function facelets() {
+    var off = (N - 1) / 2, o = {};
+    FORD.forEach(function (f) { o[f] = []; });
+    cubies.forEach(function (c) {
+      var ix = Math.round(c.position.x + off), iy = Math.round(c.position.y + off), iz = Math.round(c.position.z + off);
+      c.children.forEach(function (s) {
+        var fk = FKEY[axisKey(s.userData.n.clone().applyQuaternion(c.quaternion))];
+        o[fk][stickerIdx(fk, ix, iy, iz, N)] = s.userData.c;
+      });
+    });
+    return o;
+  }
+  function solverPlan() { // çok hamle biriktiyse 2×2 / 3×3 için çözücü daha kısa yol bulur
+    var st = facelets(), map = {}, fl = [], i;
+    if (N === 3) for (i = 0; i < 6; i++) map[st[FORD[i]][4]] = i;
+    else {
+      var cd = st.D[2], cl = st.L[2], cb = st.B[3], sch = [OPP[cd], OPP[cl], OPP[cb], cd, cl, cb];
+      for (i = 0; i < 6; i++) map[sch[i]] = i;
+    }
+    FORD.forEach(function (f) { st[f].forEach(function (c) { fl.push(map[c]); }); });
+    var res = N === 3 ? ZKSolver.solve3(fl) : ZKSolver.solve2(fl);
+    if (res.error || !res.moves.length) return null;
+    return res.moves.map(function (s) { var m = parseMove(s), a = AX.indexOf(m.axis); return [a, m.coords[0], norm(m.turns)]; });
+  }
+  function advancePlan(m) {
+    if (!plan || !plan.length) { plan = null; return; }
+    var p = plan[0];
+    if (p[0] === m[0] && Math.abs(p[1] - m[1]) < 0.01) {
+      var rest = norm(p[2] - m[2]);
+      if (!rest) plan.shift(); else if (p[2] === 2) plan[0] = [p[0], p[1], rest]; else plan = null;
+    } else plan = null;
+    if (plan && !plan.length) plan = null;
+  }
+  function nextHint() {
+    if (plan) return plan[0];
+    var back = reduce(scr.concat(hist));
+    if (N <= 3 && back.length > 28) { try { plan = solverPlan(); } catch (e) { plan = null; } if (plan) return plan[0]; }
+    var last = back[back.length - 1];
+    return last ? [last[0], last[1], norm(-last[2])] : null;
+  }
+  async function wiggle(m) {
+    var my = gid, ang = (m[2] < 0 ? -1 : 1) * 0.55;
+    busy = true; tools();
+    for (var i = 0; i < 2; i++) {
+      var pv = beginPivot(AX[m[0]], m[1]);
+      await tween(420, function (k) { pv.quaternion.setFromAxisAngle(AX[m[0]], ang * Math.sin(Math.PI * k)); });
+      commit(pv); render();
+      if (my !== gid) return false;
+    }
+    busy = false; tools(); return true;
+  }
+  $("bHint").addEventListener("click", async function () {
+    if (busy || drag || !scrambled) return;
+    ensureAudio(); hideToast(); spinning = false;
+    toast("İpucu hazırlanıyor…");
+    var my = gid;
+    busy = true; tools();
+    await new Promise(function (r) { setTimeout(r, 40); });
+    if (my !== gid) return;
+    busy = false;
+    var m = nextHint();
+    if (!m) { hideToast(); tools(); return; }
+    hinted = true; saveGame();
+    var msg = "Sallanan katmanı gösterilen yöne " + (m[2] === 2 ? "iki kez" : "bir kez") + " çevir.";
+    toast(msg);
+    if (!(await wiggle(m))) return;
+    toast(msg, 0, "Benim için çevir", async function () {
+      if (busy || drag) return;
+      var g = gid; busy = true; hideToast(); tools();
+      await doMove(AX[m[0]], m[1], m[2], 320);
+      if (g !== gid) return;
+      busy = false; click(0.15); played(m);
+    });
+  });
+
+  /* ---------- Bitiş, rekorlar, rozetler ---------- */
+  var BADGES = [
+    ["ilk", "İlk adım", "Karışık bir küpü çöz (kolay da olur)."],
+    ["k2", "İlk 2×2", "Tam karışık 2×2 çöz."],
+    ["k3", "İlk 3×3", "Tam karışık 3×3 çöz."],
+    ["buyuk", "Büyük oyun", "Tam karışık 4×4 ya da daha büyük bir küp çöz."],
+    ["hizli", "1 dakikanın altında", "Tam karışık bir küpü 60 saniyeden kısa sürede çöz."],
+    ["on", "On numara", "10 küp çöz."],
+    ["elli", "Küp ustası", "50 küp çöz."],
+    ["gun", "Günün galibi", "Günün küpünü ipuçsuz çöz."],
+    ["seri3", "3 gün üst üste", "3 gün arka arkaya küp çöz."],
+    ["seri7", "7 gün üst üste", "7 gün arka arkaya küp çöz."]
+  ];
+  var LNAME = { "3": "3 hamle", "5": "5 hamle", "10": "10 hamle", full: "Tam karışık", daily: "Günün küpü" };
+  function streak() {
+    var n = 0, d = new Date(); d.setHours(12, 0, 0, 0);
+    function s(x) { return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); }
+    if (db.days.indexOf(s(d)) < 0) d.setDate(d.getDate() - 1);
+    while (db.days.indexOf(s(d)) >= 0) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function finish() {
+    stopTimer(); scrambled = false; plan = null;
+    var t = elapsed(), n = N, k = kind, full = k === "full" || k === "daily", record = false, got = [];
+    var key = n + "-" + k, r = db.rec[key] || { last: [] };
+    var practice = k === "daily" && db.daily[daily] && db.daily[daily][n];
+    if (!hinted && !practice) {
+      if (r.bt === undefined || t < r.bt) { r.bt = t; record = true; }
+      if (r.bm === undefined || moves < r.bm) r.bm = moves;
+    }
+    r.last.unshift({ t: t, m: moves, d: today(), h: hinted ? 1 : 0 }); r.last = r.last.slice(0, 5); db.rec[key] = r;
+    if (k === "daily" && !practice) { db.daily[daily] = db.daily[daily] || {}; db.daily[daily][n] = { t: t, m: moves, h: hinted ? 1 : 0 }; }
+    if (record) db.records++;
+    function give(id) { if (!db.badges[id]) { db.badges[id] = today(); got.push(BADGES.filter(function (b) { return b[0] === id; })[0][1]); } }
+    if (!hinted) {
+      db.total++;
+      if (db.days.indexOf(today()) < 0) db.days.push(today());
+      db.days = db.days.slice(-60);
+      give("ilk");
+      if (full && n === 2) give("k2");
+      if (full && n === 3) give("k3");
+      if (full && n >= 4) give("buyuk");
+      if (full && t < 60000) give("hizli");
+      if (db.total >= 10) give("on");
+      if (db.total >= 50) give("elli");
+      if (k === "daily") give("gun");
+      if (streak() >= 3) give("seri3");
+      if (streak() >= 7) give("seri7");
+    }
+    delete db.saves[slot()]; persist();
+    var h = "<span>" + (record ? "Yeni rekor!" : "Çözüldü!") + "</span><small>" + moves + " hamle · " + fmt(t) + (hinted ? " · ipuçlu" : "") + "</small>";
+    if (got.length) h += "<small>Yeni rozet: " + got.join(", ") + "</small>";
+    if (record && !db.all) SKINS.forEach(function (s) { if (s.need && s.need === db.records) h += "<small>Yeni görünüm açıldı: " + s.name + "</small>"; });
+    if (k === "daily") h += '<button class="btn" id="share" type="button">Sonucu paylaş</button>';
+    solvedEl.innerHTML = h; solvedEl.hidden = false;
+    if (k === "daily") {
+      var res = db.daily[daily][n], text = "Zeka Küpleri · Günün küpü " + daily.split("-").reverse().join(".") + "\n" + n + "×" + n + " · " + fmt(res.t) + " · " + res.m + " hamle" + (res.h ? " (ipuçlu)" : "") + "\nGeçebilir misin?";
+      $("share").onclick = function () { share(text); };
+    }
+    scr = []; hist = []; kind = "free"; // küp artık çözülmüş: geçmiş sıfırlanır
+    celebrate();
+  }
+  function share(text) {
+    var url = location.href.split(/[?#]/)[0];
+    function copy() {
+      var p = navigator.clipboard ? navigator.clipboard.writeText(text + "\n" + url) : Promise.reject();
+      p.then(function () { toast("Sonuç kopyalandı.", 2500); }, function () { toast("Paylaşılamadı. Ekran görüntüsü alabilirsin.", 3000); });
+    }
+    if (navigator.share) navigator.share({ text: text, url: url }).catch(function (e) { if (!e || e.name !== "AbortError") copy(); });
+    else copy();
+  }
+
+  /* ---------- Ses ve kutlama ---------- */
+  var actx = null;
+  function ensureAudio() {
+    if (!db.sound) return;
+    try {
+      var A = window.AudioContext || window.webkitAudioContext;
+      if (!actx && A) actx = new A();
+      if (actx && actx.state !== "running") actx.resume();
+    } catch (e) { actx = null; }
+  }
+  function tone(freq, at, dur, vol, type) {
+    var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + at;
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + dur);
+  }
+  function click(vol) { if (db.sound && actx) try { tone(620 + Math.random() * 90, 0, 0.045, vol, "triangle"); } catch (e) {} }
+  function fanfare() { if (db.sound && actx) try { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.11, 0.3, 0.16, "sine"); }); } catch (e) {} }
+  function celebrateAll() { celebrate(true); }
+  function celebrate(noSpin) {
+    fanfare();
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var cv = $("confetti"), x = cv.getContext("2d"), w = window.innerWidth, h = window.innerHeight, ps = [], cols = Object.keys(COL).map(function (k) { return COL[k]; });
+    cv.width = w; cv.height = h; cv.hidden = false;
+    for (var i = 0; i < 110; i++) ps.push({ x: Math.random() * w, y: -20 - Math.random() * h * 0.5, v: 2 + Math.random() * 3, s: 6 + Math.random() * 6, a: Math.random() * 6, c: cols[i % cols.length] });
+    var t0 = performance.now();
+    (function step(t) {
+      x.clearRect(0, 0, w, h);
+      ps.forEach(function (p) { p.y += p.v * 1.6; p.a += 0.12; p.x += Math.sin(p.a) * 1.4; x.fillStyle = p.c; x.fillRect(p.x, p.y, p.s, p.s * (0.4 + Math.abs(Math.cos(p.a)) * 0.6)); });
+      if (t - t0 < 2600) requestAnimationFrame(step); else { x.clearRect(0, 0, w, h); cv.hidden = true; }
+    })(t0);
+    if (noSpin || !cubeGroup) return;
+    var my = gid, start = null, q = cubeGroup.quaternion.clone(); spinning = true;
+    (function spin(t) {
+      if (!spinning || my !== gid) return;
+      if (start === null) start = t;
+      var k = Math.min(1, (t - start) / 2000);
+      cubeGroup.quaternion.copy(q).premultiply(new Q4().setFromAxisAngle(AX[1], Math.PI * 2 * eIO(k)));
+      render();
+      if (k < 1) requestAnimationFrame(spin); else spinning = false;
+    })(performance.now());
+  }
+
+  /* ---------- Görünümler ---------- */
+  var SKINS = [
+    { id: "klasik", name: "Klasik", need: 0, body: "#14161b", col: COL, glow: 0 },
+    { id: "pastel", name: "Pastel", need: 1, body: "#5b5f70", col: { W: "#fbfaf7", Y: "#ffe879", R: "#f4788a", O: "#ffb46b", B: "#86b4f5", G: "#8ed8a8" }, glow: 0 },
+    { id: "neon", name: "Neon", need: 3, body: "#07070c", col: { W: "#f5fbff", Y: "#f6ff00", R: "#ff1e56", O: "#ff8a00", B: "#00a2ff", G: "#19ff7a" }, glow: 0.35 },
+    { id: "ahsap", name: "Ahşap", need: 5, body: "#8a5a32", col: { W: "#efe3c8", Y: "#d9a82e", R: "#9c2f22", O: "#d06a26", B: "#2f5277", G: "#4f7341" }, glow: 0 }
+  ];
+  function applySkin(id) {
+    if (!renderer) return;
+    var s = SKINS.filter(function (k) { return k.id === id; })[0] || SKINS[0];
+    bodyMat.color.set(s.body);
+    Object.keys(stickerMats).forEach(function (k) { var m = stickerMats[k]; m.color.set(s.col[k]); m.emissive.set(s.col[k]); m.emissiveIntensity = s.glow; });
+    render();
+  }
+
+  /* ---------- Alt pencere ve bildirim ---------- */
+  var sheetFn = null, toastId = null;
+  function openSheet(title, html, fn) {
+    $("shTitle").textContent = title; $("shBody").innerHTML = html; sheetFn = fn || null; $("over").hidden = false;
+  }
+  function closeSheet() { $("over").hidden = true; }
+  $("shClose").addEventListener("click", closeSheet);
+  $("over").addEventListener("click", function (e) { if (e.target === $("over")) closeSheet(); });
+  $("shBody").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b && !b.disabled && sheetFn) sheetFn(b); });
+  function hideToast() { clearTimeout(toastId); $("toast").hidden = true; }
+  function toast(msg, ms, label, fn) {
+    var el = $("toast"); clearTimeout(toastId);
+    el.textContent = msg; el.hidden = false;
+    if (label) { var b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = label; b.onclick = fn; el.appendChild(b); }
+    if (ms) toastId = setTimeout(hideToast, ms);
+  }
+  $("qRec").addEventListener("click", function () {
+    var h = "";
+    PUZ.forEach(function (p) {
+      ["full", "daily", "10", "5", "3"].forEach(function (k) {
+        var r = db.rec[p.n + "-" + k]; if (!r) return;
+        h += '<div class="item"><b>' + p.n + "×" + p.n + " · " + LNAME[k] + "</b><small>" +
+          (r.bt === undefined ? "Henüz ipuçsuz çözüm yok" : "En iyi süre " + fmt(r.bt) + " · En az " + r.bm + " hamle") + "</small><small>Son çözümler: " +
+          r.last.map(function (x) { return fmt(x.t) + " (" + x.m + (x.h ? ", ipuçlu" : "") + ")"; }).join(" · ") + "</small></div>";
+      });
+    });
+    openSheet("Rekorlarım", h || '<p class="sub">Henüz kayıt yok. Bir küpü karıştırıp çöz, burada görünsün.</p>');
+  });
+  $("qBadge").addEventListener("click", function () {
+    var c = BADGES.filter(function (b) { return db.badges[b[0]]; }).length;
+    openSheet("Rozetler " + c + "/" + BADGES.length, BADGES.map(function (b) {
+      var on = db.badges[b[0]];
+      return '<div class="item' + (on ? "" : " lock") + '"><b>' + (on ? "★ " : "☆ ") + b[1] + "</b><small>" + b[2] + "</small></div>";
+    }).join(""));
+  });
+  function skinSheet() {
+    openSheet("Görünüm", '<p class="sub" style="margin:0 0 8px">' + (db.all ? "Tüm görünümler açık." : "Rekor kırdıkça açılır. Kırdığın rekor: " + db.records) + "</p>" + SKINS.map(function (s) {
+      var open = db.all || db.records >= s.need, sel = db.skin === s.id;
+      return '<div class="item act' + (open ? "" : " lock") + '"><span><b>' + s.name + "</b><small>" + (open ? "Açık" : s.need + " rekorda açılır") + '</small><span class="dots">' +
+        Object.keys(s.col).map(function (k) { return '<i style="background:' + s.col[k] + '"></i>'; }).join("") +
+        '</span></span><button class="btn' + (sel ? " pri" : "") + '" data-s="' + s.id + '" type="button"' + (open ? "" : " disabled") + ">" + (sel ? "Seçili" : "Seç") + "</button></div>";
+    }).join(""), function (b) { db.skin = b.getAttribute("data-s"); persist(); skinSheet(); });
+  }
+  $("qSkin").addEventListener("click", skinSheet);
+  function menuInfo() {
+    var d = db.daily[today()], s = streak();
+    var done = d ? Object.keys(d).map(function (n) { return n + "×" + n + " " + fmt(d[n].t); }).join(", ") : "";
+    $("dailyInfo").textContent = (db.all ? "★ Oyun tamamlandı · " : "") + (done ? "Bugün: " + done : "Herkese aynı karışım. Süreni paylaş.") + (s ? " · Seri: " + s + " gün" : "");
+  }
+  $("daily").addEventListener("click", function () {
+    openSheet("Günün küpü", '<p class="sub" style="margin:0 0 10px">Bugün herkese aynı karışım. Günün ilk çözümü sonucun sayılır.</p><div class="opts two">' +
+      PUZ.map(function (p) { return '<button class="btn" type="button" data-n="' + p.n + '">' + p.n + "×" + p.n + " " + p.name + "</button>"; }).join("") + "</div>",
+      function (b) { var n = +b.getAttribute("data-n"); closeSheet(); ensureAudio(); menuScroll = menuEl.scrollTop; openGame(PUZ[n - 2], "play", null, today()); });
+  });
+  menuInfo();
+
+  /* ---------- Kod ---------- */
+  function unlockAll() {
+    db.all = true;
+    BADGES.forEach(function (b) { if (!db.badges[b[0]]) db.badges[b[0]] = today(); });
+    persist(); menuInfo();
+  }
+  $("qCode").addEventListener("click", function () {
+    ensureAudio();
+    openSheet("Kod gir",
+      '<input class="code" id="codeIn" type="text" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters" aria-label="Kod">' +
+      '<p class="sub" id="codeMsg" role="status" style="margin:0 0 8px"></p><div class="opts"><button class="btn pri" id="codeOk" type="button">Onayla</button></div>',
+      submitCode);
+    $("codeIn").onkeydown = function (e) { if (e.key === "Enter") submitCode(); };
+  });
+  function submitCode() {
+    var v = $("codeIn").value.toLocaleUpperCase("tr").replace(/İ/g, "I").replace(/\s+/g, " ").trim();
+    if (v !== "CANIM BABAM") { $("codeMsg").textContent = "Bu kod geçerli değil."; return; }
+    unlockAll(); closeSheet(); ensureAudio();
+    openSheet("Oyun tamamlandı!", '<p class="sub">Tüm rozetler ve tüm küp görünümleri açıldı. ★</p>');
+    celebrateAll();
+  }
+
+  var wasRunning = false;
+  function pauseAndSave() { if (!gameEl.hidden && mode === "play") { wasRunning = wasRunning || tStart !== null; stopTimer(); saveGame(); updateStats(); } }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) pauseAndSave();
+    else { if (wasRunning && scrambled && !gameEl.hidden) startTimer(); wasRunning = false; }
+  });
+  window.addEventListener("pagehide", pauseAndSave);
 
   /* ---------- Sürükleme ---------- */
   var drag = null, ray = null, ndc = null;
@@ -925,6 +1399,8 @@ h1 {
     var hp = cubeGroup.worldToLocal(hit.point.clone());
     var radius = hp.clone().sub(a.clone().multiplyScalar(hp.dot(a))).length();
     d.axis = a; d.s = s2; d.radius = Math.max(radius, 0.5);
+    var ai = domAxis(a), sign = a.getComponent(ai) < 0 ? -1 : 1;
+    d.ai = ai; d.sign = sign; d.coord = hit.object.position.dot(a) * sign;
     d.pivot = beginPivot(a, hit.object.position.dot(a));
     d.angle = 0;
   }
@@ -935,7 +1411,7 @@ h1 {
     render();
   }
   async function endLayer(d) {
-    busy = true;
+    busy = true; tools();
     var q = Math.PI / 2, from = d.angle, target = Math.round(from / q) * q;
     if (target === 0 && Math.abs(from) > 0.3) target = Math.sign(from) * q;
     var dur = Math.max(90, 170 * Math.abs(target - from) / q + 60), pv = d.pivot, my = gid;
@@ -944,13 +1420,9 @@ h1 {
     if (my !== gid) return;
     busy = false;
     if (mode === "learn") learnCheck();
-    if (Math.abs(target) > 1e-6) {
-      moves++; startTimer(); hint.classList.add("off");
-      if (scrambled && isSolved()) {
-        scrambled = false; tStop = performance.now(); clearInterval(tId); tId = null; showSolved();
-      }
-      updateStats();
-    }
+    var turns = norm(Math.round(target / q) * d.sign);
+    if (turns) { click(0.15); if (mode === "play") played([d.ai, d.coord, turns]); }
+    else tools();
   }
   function rotateView(dx, dy) {
     var k = 0.01;
@@ -964,6 +1436,7 @@ h1 {
     canvas.addEventListener("pointerdown", function (e) {
       if (drag || !cubeGroup) return;
       try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      spinning = false; ensureAudio();
       var hit = (busy || mode === "solve") ? null : pick(e);
       drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY, mode: hit ? "pending" : "view", hit: hit };
     });

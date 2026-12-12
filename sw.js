@@ -1,4 +1,4 @@
-const V = "zeka-kupleri-v2";
+const V = "zeka-kupleri-v4";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./solver.js", "./lessons.js", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 const EXTRA = [
   ["https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", "no-cors"],
